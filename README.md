@@ -1,18 +1,5 @@
-# RF Varetelling 1.3 – OCR-testprototype
+# RF Varetelling 1.4 – testprototype
 
-Bygger på 1.2 og legger til faktisk OCR-lesing av hyllelapp med Tesseract.js 5.1.1.
+Endringer fra 1.3: lagring av kontroll tar deg til oppdatert oversikt med kundenavn, lagersted, status og antall varer. Ny knapp LAGRE KONTROLL OG GÅ TIL OVERSIKTEN. LAG RAPPORT oppretter rapport i arkivet uten å avslutte/låse kontrollen. OCR-forslag for varebeskrivelse, varenummer og pris er videreført.
 
-## Test
-1. Ta sikkerhetskopi i appen før oppdatering.
-2. Last opp alle fem filene til GitHub Pages i repository-roten.
-3. Åpne appen på mobilen og kontroller at 1.3 vises.
-4. Trykk «Les hyllelapp med kamera (OCR)». Ta et tydelig bilde.
-5. Se gjennom varebeskrivelse, varenummer og prisforslag, og trykk «Godkjenn forslag og fyll inn feltene».
-6. Kontroller verdiene og lagre varen.
-
-## Viktige begrensninger
-- Første OCR-kjøring krever internettilgang for å laste Tesseract.js og språkmodellene (norsk og engelsk) fra eksterne tjenester. Offline OCR er **ikke garantert** i denne versjonen.
-- OCR er usikker og kan forveksle varenummer og priser. Den foreslår, men godkjenner aldri automatisk. Ved flere priser må riktig pris velges.
-- OCR-bildet legges også til bildedokumentasjonen.
-- Strekkodelesing, rapportarkiv og PDF/e-post har samme begrensninger som i 1.2.
-- Dette er ikke produksjonsklar programvare. Test kun med fiktive kundeopplysninger.
+**Viktig:** Ta sikkerhetskopi før oppdatering. Oppdater alle fem filer i GitHub Pages. Lokal lagring synkroniseres ikke mellom PC og mobil. OCR er ikke mobiltestet, og krever nett ved første nedlasting av motor og språkmodeller. Offline OCR er ikke garantert. Rapportarkivet lagrer HTML for utskrift, ikke ekte PDF. Test bare med fiktive opplysninger.
