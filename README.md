@@ -1,9 +1,9 @@
-# RF Varetelling 1.1 - utviklingsprototype
-Publiser innholdet i denne mappen på HTTPS (for eksempel GitHub Pages). Ta sikkerhetskopi fra gammel app før utskifting. Ikke test med ekte kundedata.
+# RF Varetelling 1.2 - testprototype
 
-Implementert: flere kontroller, obligatorisk e-post og kontrollsted, lokalt varekatalogoppslag, direkte kameraknapp og bildeforhåndsvisning, rapportarkiv med utskriftsrapport, lokal sikkerhetskopi, enkel offline-cache.
+Oppdaterer 1.1 med tydelig kontrollør-e-post, egen kameraknapp for varebilder, forhåndsvisning, forbedret rapporttabell og forslag til filnavn `Varetellingskontroll Kundenavn.pdf`.
 
-**Ikke produksjonsklar.** OCR er kun knapp og fotoinnsamling, ingen tekstgjenkjenning. Strekkodeleser bruker BarcodeDetector og er ikke garantert på iPhone. Rapportarkivet lagrer HTML for utskrift til PDF, ikke ferdig PDF. Web Share med PDF-vedlegg er ikke implementert. Automatisk lagring av uferdige vareutkast, revisjonslogg, rapportversjoner, integritetskontroll, kryptering og komplett mobiltesting mangler. Appen har ikke vært funksjonstestet på mobil.
+## Installasjon
+Ta først sikkerhetskopi av testregistreringer i den gamle appen. Last opp de fem filene i hovedmappen i GitHub-prosjektet. Åpne Pages-adressen i Safari/Chrome, og last siden på nytt. Overskriften skal vise 1.2. Ikke slett nettstedsdata for å oppdatere, da lokale kontroller kan gå tapt.
 
-## Endring: foreslått PDF-filnavn
-Ved avslutning settes rapporttittelen til `Varetellingskontroll Kundenavn` slik at nettleserens utskrift til PDF normalt foreslår `Varetellingskontroll Kundenavn.pdf`. Ved flere rapporter for samme kunde legges kontrolldato til. Filnavnet lagres også i rapportarkivet. Nettleseren bestemmer endelig navn i utskriftsdialogen. Dette er fortsatt HTML-utskrift, ikke ekte PDF-generering.
+## Begrensninger
+OCR er ikke implementert; knappen tar bilde, men leser ikke tekst. Strekkodelesing er nettleseravhengig. Rapportarkivet inneholder HTML som kan skrives ut til PDF, ikke en generert PDF-fil. PDF-filnavnet foreslås gjennom HTML-tittelen; nettleserens utskriftsdialog kan overstyre dette. Ingen faktisk PDF-deling på e-post. Bruk bare fiktive data. Mobiltesting gjenstår.
