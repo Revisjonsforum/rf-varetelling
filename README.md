@@ -1,9 +1,18 @@
-# RF Varetelling 1.2 - testprototype
+# RF Varetelling 1.3 – OCR-testprototype
 
-Oppdaterer 1.1 med tydelig kontrollør-e-post, egen kameraknapp for varebilder, forhåndsvisning, forbedret rapporttabell og forslag til filnavn `Varetellingskontroll Kundenavn.pdf`.
+Bygger på 1.2 og legger til faktisk OCR-lesing av hyllelapp med Tesseract.js 5.1.1.
 
-## Installasjon
-Ta først sikkerhetskopi av testregistreringer i den gamle appen. Last opp de fem filene i hovedmappen i GitHub-prosjektet. Åpne Pages-adressen i Safari/Chrome, og last siden på nytt. Overskriften skal vise 1.2. Ikke slett nettstedsdata for å oppdatere, da lokale kontroller kan gå tapt.
+## Test
+1. Ta sikkerhetskopi i appen før oppdatering.
+2. Last opp alle fem filene til GitHub Pages i repository-roten.
+3. Åpne appen på mobilen og kontroller at 1.3 vises.
+4. Trykk «Les hyllelapp med kamera (OCR)». Ta et tydelig bilde.
+5. Se gjennom varebeskrivelse, varenummer og prisforslag, og trykk «Godkjenn forslag og fyll inn feltene».
+6. Kontroller verdiene og lagre varen.
 
-## Begrensninger
-OCR er ikke implementert; knappen tar bilde, men leser ikke tekst. Strekkodelesing er nettleseravhengig. Rapportarkivet inneholder HTML som kan skrives ut til PDF, ikke en generert PDF-fil. PDF-filnavnet foreslås gjennom HTML-tittelen; nettleserens utskriftsdialog kan overstyre dette. Ingen faktisk PDF-deling på e-post. Bruk bare fiktive data. Mobiltesting gjenstår.
+## Viktige begrensninger
+- Første OCR-kjøring krever internettilgang for å laste Tesseract.js og språkmodellene (norsk og engelsk) fra eksterne tjenester. Offline OCR er **ikke garantert** i denne versjonen.
+- OCR er usikker og kan forveksle varenummer og priser. Den foreslår, men godkjenner aldri automatisk. Ved flere priser må riktig pris velges.
+- OCR-bildet legges også til bildedokumentasjonen.
+- Strekkodelesing, rapportarkiv og PDF/e-post har samme begrensninger som i 1.2.
+- Dette er ikke produksjonsklar programvare. Test kun med fiktive kundeopplysninger.

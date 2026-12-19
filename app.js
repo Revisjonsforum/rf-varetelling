@@ -21,5 +21,65 @@ const r={id:id(),controlId:active.id,customer:active.customer,date:active.date,e
 function reportActions(r){const blob=new Blob([r.html],{type:'text/html'}),url=URL.createObjectURL(blob),w=window.open(url,'_blank');if(!w)alert('Tillat popup for å åpne rapport');if(confirm('Markere rapporten som sendt? Velg OK bare dersom e-post faktisk er sendt.')){r.sent=true;put('reports',r).then(home)}setTimeout(()=>URL.revokeObjectURL(url),60000)}
 $('backup').onclick=async()=>{const data={version:2,controls:await all('controls'),items:await all('items'),reports:await all('reports'),catalog:await all('catalog')},a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='RF_Varetelling_backup.json';a.click()};$('restore').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(![1,2].includes(d.version)||!Array.isArray(d.controls)||!Array.isArray(d.items))throw Error('Ugyldig fil');if(!confirm('Importere sikkerhetskopien?'))return;for(const n of ['controls','items','reports','catalog'])for(const x of d[n]||[])await put(n,x);home()}catch(err){alert(err.message)}};
 function stop(){if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;$('video').classList.add('hide');$('stop').classList.add('hide')}$('stop').onclick=stop;$('scan').onclick=async()=>{if(!('BarcodeDetector'in window)){say('Skanning er ikke støttet i denne nettleseren. Skriv inn koden manuelt.');return}try{const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','code_128']});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});$('video').srcObject=stream;$('video').classList.remove('hide');$('stop').classList.remove('hide');const loop=async()=>{if(!stream)return;try{const a=await detector.detect($('video'));if(a.length){$('barcode').value=a[0].rawValue;stop();lookup();return}}catch{}setTimeout(loop,400)};loop()}catch(e){say('Kamerafeil: '+e.message)}};
-$('ocr').onclick=()=>$('ocrfile').click();$('ocrfile').onchange=async e=>{const file=e.target.files[0];if(!file)return;say('OCR er ikke aktivert i denne testutgaven. Registrer beskrivelse og pris manuelt.');await addPhotos([file])};
+// OCR v1.3: suggestions require explicit approval. No OCR data leaves the device after model download.
+let ocrBusy=false;
+function loadOCR(){return new Promise((resolve,reject)=>{
+ if(window.Tesseract){resolve();return}
+ const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+ s.onload=resolve;s.onerror=()=>reject(Error('OCR-biblioteket kunne ikke lastes. Koble til internett og prøv igjen.'));
+ document.head.appendChild(s);
+})}
+function parseShelfText(raw){
+ const lines=raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+ const priceCandidates=[];
+ const priceRE=/(?:kr\s*|nok\s*)?(\d{1,6}[,.]\d{1,2}|\d{1,3}(?:[ .]\d{3})+(?:[,.]\d{1,2})?|\d{1,6})\s*(?:kr|,-)?/gi;
+ for(const line of lines){
+  const contextual=/\b(?:kr|nok|pris|tilbud|før|ord\.?)\b/i.test(line)||/[,.]\d{2}\b/.test(line)||/\d+,-/.test(line);
+  if(!contextual)continue;
+  for(const m of line.matchAll(priceRE)){
+   let t=m[1].replace(/\s/g,'');
+   if(/^\d{1,3}(?:\.\d{3})+$/.test(t))t=t.replace(/\./g,'');
+   else if(t.includes(',')||t.includes('.'))t=t.replace(/\./g,'').replace(',','.');
+   const value=Number(t);
+   if(Number.isFinite(value)&&value>0&&value<10000000)priceCandidates.push({value,line});
+  }
+ }
+ const unique=[...new Map(priceCandidates.map(x=>[x.value.toFixed(2),x])).values()];
+ const productLines=lines.filter(line=> !/^(?:kr|nok|pris|tilbud|førpris|ordinær pris)\b/i.test(line) && !/^\s*[\d\s.,-]+\s*(?:kr)?$/.test(line) && /[A-Za-zÆØÅæøå]{3}/.test(line));
+ const itemLine=lines.find(x=>/\b(?:art\.?\s*nr|varenr|varekode|artikkelnummer)\s*[:.#-]?\s*([A-Z0-9-]{4,})/i.test(x));
+ const itemMatch=itemLine?.match(/\b(?:art\.?\s*nr|varenr|varekode|artikkelnummer)\s*[:.#-]?\s*([A-Z0-9-]{4,})/i);
+ return {description:productLines.filter(x=>!/\b(?:art\.?\s*nr|varenr|varekode|artikkelnummer)\b/i.test(x)).slice(0,2).join(' ').slice(0,140),number:itemMatch?.[1]||'',prices:unique,raw};
+}
+function showOCR(result){
+ const box=$('suggestions');box.replaceChildren();
+ const title=document.createElement('h4');title.textContent='OCR-forslag – kontroller før bruk';box.append(title);
+ function field(label,value){const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.value=value||'';l.append(input);box.append(l);return input}
+ const desc=field('Foreslått varebeskrivelse',result.description);
+ const number=field('Foreslått varenummer',result.number);
+ const priceLabel=document.createElement('label');priceLabel.textContent='Foreslått salgspris (kr)';
+ const price=document.createElement('select');const empty=document.createElement('option');empty.value='';empty.textContent='Velg pris / ingen sikker pris';price.append(empty);
+ for(const p of result.prices){const o=document.createElement('option');o.value=String(p.value);o.textContent=p.value.toLocaleString('nb-NO',{minimumFractionDigits:2,maximumFractionDigits:2})+' – '+p.line.slice(0,65);price.append(o)}
+ if(result.prices.length===1)price.value=String(result.prices[0].value);
+ priceLabel.append(price);box.append(priceLabel);
+ const apply=document.createElement('button');apply.type='button';apply.textContent='Godkjenn forslag og fyll inn feltene';apply.addEventListener('click',()=>{
+  if(desc.value.trim())$('description').value=desc.value.trim();
+  if(number.value.trim())$('barcode').value=number.value.trim();
+  if(price.value)$('price').value=price.value;
+  say('OCR-forslag overført. Kontroller alle felt før du lagrer varen.');
+ });box.append(apply);
+ const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Vis all gjenkjent tekst';const pre=document.createElement('pre');pre.style.whiteSpace='pre-wrap';pre.style.overflowWrap='anywhere';pre.textContent=result.raw;details.append(summary,pre);box.append(details);
+}
+$('ocr').onclick=()=>$('ocrfile').click();
+$('ocrfile').onchange=async e=>{
+ const file=e.target.files?.[0];e.target.value='';if(!file||ocrBusy)return;
+ ocrBusy=true;$('ocr').disabled=true;
+ try{
+  say('Leser hyllelapp. Første gang må OCR-modellen lastes ned via internett. Dette kan ta litt tid.');
+  await addPhotos([file]);
+  await loadOCR();
+  const worker=await Tesseract.createWorker('nor+eng',1,{logger:m=>{if(m.status==='recognizing text')say('Leser tekst: '+Math.round((m.progress||0)*100)+' %')}});
+  try{const result=await worker.recognize(file);showOCR(parseShelfText(result.data.text));say('Tekst lest. Se gjennom og godkjenn forslagene.')}finally{await worker.terminate()}
+ }catch(err){say('OCR mislyktes: '+err.message+'. Bildet er beholdt. Du kan registrere manuelt.');}
+ finally{ocrBusy=false;$('ocr').disabled=false}
+};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
