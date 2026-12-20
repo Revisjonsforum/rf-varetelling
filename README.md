@@ -1,9 +1,7 @@
-# RF Varetelling 1.5 – testprototype
+# RF Varetelling 1.6 – PDF-retting
 
-Ny funksjon: PDF-generering og deling via mobilens delemeny. Velg Outlook i delemenyen, legg inn mottakerens e-postadresse og send. Appen kan ikke sende automatisk eller bekrefte faktisk sending. Manuell PDF-nedlasting er reserve.
+Rettet blank PDF: rapporten rendres nå i synlig DOM i samme dokument før PDF-generering, ikke i en iframe plassert utenfor skjermen. Det er lagt til kontroll for at overskrift, tabell og varelinje finnes, samt enkel kontroll av PDF-størrelse.
 
-**Viktig:** PDF-motoren html2pdf.js lastes fra CDN ved første bruk og krever internett. Full offline PDF-generering er ikke implementert. Deling krever mobilnettleser med Web Share API for filer, HTTPS og installert e-postapp. Noen nettlesere støtter ikke dette. Bilder og innhold rasteriseres ved PDF-generering, så kontroller resultatet. PDF-generering er ikke mobiltestet.
+E-postdeling, OCR og øvrige 1.5-funksjoner er beholdt. Test PDF-innhold og bilder på OnePlus før produksjonsbruk. Kontroll av filstørrelse garanterer ikke at PDF-innholdet er riktig. PDF-motoren lastes fra CDN og krever nett første gang.
 
-Versjon 1.4-funksjonene (pause/lagre, navn i oversikt, rapport uten avslutning) og OCR-forslag er beholdt. Lokal lagring synkroniseres ikke mellom enheter. Rapportarkivet lagrer fortsatt HTML-kilden; generert PDF kan deles eller lastes ned.
-
-Ta sikkerhetskopi før oppdatering. Bruk bare fiktive kundeopplysninger under testing.
+Ta sikkerhetskopi før oppdatering. Bruk bare fiktive kundeopplysninger.

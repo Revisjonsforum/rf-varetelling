@@ -19,7 +19,33 @@ const existing=(await all('reports')).some(x=>x.customer===active.customer);
 const filename=`Varetellingskontroll ${safeName}${existing?' '+active.date:''}.pdf`;
 const r={id:id(),controlId:active.id,customer:active.customer,date:active.date,email:active.email,filename,html:reportHTML(active,a,filename),sent:false,created:new Date().toISOString()};await put('reports',r);say('Rapport lagret i arkivet');home()};
 async function loadPDFEngine(){if(window.html2pdf)return;await new Promise((ok,no)=>{const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';script.onload=ok;script.onerror=()=>no(Error('PDF-motoren kunne ikke lastes. Koble til internett og prøv igjen.'));document.head.append(script)})}
-async function makePDF(r){await loadPDFEngine();const frame=document.createElement('iframe');frame.setAttribute('title','PDF-klargjøring');frame.style.cssText='position:absolute;left:-10000px;top:0;width:850px;height:1100px;border:0';document.body.append(frame);try{const doc=frame.contentDocument;doc.open();doc.write(r.html);doc.close();await Promise.all([...doc.images].map(im=>im.complete?Promise.resolve():new Promise(ok=>{im.onload=ok;im.onerror=ok})));const opt={margin:8,filename:r.filename||('Varetellingskontroll '+r.customer+'.pdf'),image:{type:'jpeg',quality:0.95},html2canvas:{scale:1.5,useCORS:false},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}};return await window.html2pdf().set(opt).from(doc.body).outputPdf('blob')}finally{frame.remove()}}
+async function makePDF(r){
+ await loadPDFEngine();
+ // html2canvas must capture a visible element in the CURRENT document.
+ // Rendering a remote, off-screen iframe body produced blank PDFs on Android.
+ const holder=document.createElement('div');holder.id='rf-pdf-render';
+ holder.style.cssText='position:relative;display:block;width:760px;max-width:none;min-height:300px;background:#fff;color:#111;overflow:visible;z-index:0;';
+ const parsed=new DOMParser().parseFromString(r.html,'text/html');
+ for(const style of parsed.querySelectorAll('style')){const el=document.createElement('style');el.textContent=style.textContent;holder.append(el)}
+ const content=document.createElement('div');content.style.cssText='padding:16px;background:#fff;color:#111;font:12px Arial;';
+ for(const node of [...parsed.body.childNodes])content.append(document.importNode(node,true));
+ content.querySelectorAll('button,script').forEach(x=>x.remove());
+ holder.append(content);
+ // The PDF node must not be hidden or positioned outside the viewport.
+ const oldScroll=window.scrollY;
+ document.body.append(holder);
+ try{
+  holder.scrollIntoView({block:'start',behavior:'instant'});
+  await Promise.all([...holder.querySelectorAll('img')].map(img=>img.complete?Promise.resolve():new Promise(ok=>{img.onload=ok;img.onerror=ok;setTimeout(ok,5000)})));
+  if(document.fonts?.ready)await document.fonts.ready;
+  await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
+  if(!content.querySelector('h1')||!content.querySelector('table')||!content.querySelector('tr:nth-child(2)'))throw Error('Rapporten mangler innhold; PDF ble ikke opprettet.');
+  const opts={margin:8,filename:r.filename||('Varetellingskontroll '+r.customer+'.pdf'),image:{type:'jpeg',quality:0.95},html2canvas:{scale:1.4,backgroundColor:'#ffffff',scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}};
+  const blob=await window.html2pdf().set(opts).from(content).outputPdf('blob');
+  if(!blob||blob.size<2500)throw Error('PDF ble uventet liten. Sending avbrutt.');
+  return blob;
+ }finally{holder.remove();window.scrollTo(0,oldScroll)}
+}
 function saveBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
 async function shareReport(r){try{say('Genererer PDF. Dette kan ta litt tid.');const blob=await makePDF(r),file=new File([blob],r.filename||('Varetellingskontroll '+r.customer+'.pdf'),{type:'application/pdf'});if(!navigator.share||!navigator.canShare||!navigator.canShare({files:[file]})){say('Telefonen støtter ikke deling av PDF-filer fra nettleseren. Bruk Last ned PDF i stedet.');return}await navigator.share({files:[file],title:'Varetellingskontroll '+r.customer,text:'Mottaker: '+(r.email||'')});say('Delingsvinduet ble lukket. Kontroller at e-posten faktisk er sendt.')}catch(err){if(err.name==='AbortError')say('Deling avbrutt.');else say('Deling feilet: '+err.message)}}
 async function downloadReport(r){try{say('Genererer PDF.');const blob=await makePDF(r);saveBlob(blob,r.filename||('Varetellingskontroll '+r.customer+'.pdf'));say('PDF er klargjort for nedlasting.')}catch(err){say('PDF-feil: '+err.message)}}
