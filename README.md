@@ -1,5 +1,9 @@
-# RF Varetelling 1.4 – testprototype
+# RF Varetelling 1.5 – testprototype
 
-Endringer fra 1.3: lagring av kontroll tar deg til oppdatert oversikt med kundenavn, lagersted, status og antall varer. Ny knapp LAGRE KONTROLL OG GÅ TIL OVERSIKTEN. LAG RAPPORT oppretter rapport i arkivet uten å avslutte/låse kontrollen. OCR-forslag for varebeskrivelse, varenummer og pris er videreført.
+Ny funksjon: PDF-generering og deling via mobilens delemeny. Velg Outlook i delemenyen, legg inn mottakerens e-postadresse og send. Appen kan ikke sende automatisk eller bekrefte faktisk sending. Manuell PDF-nedlasting er reserve.
 
-**Viktig:** Ta sikkerhetskopi før oppdatering. Oppdater alle fem filer i GitHub Pages. Lokal lagring synkroniseres ikke mellom PC og mobil. OCR er ikke mobiltestet, og krever nett ved første nedlasting av motor og språkmodeller. Offline OCR er ikke garantert. Rapportarkivet lagrer HTML for utskrift, ikke ekte PDF. Test bare med fiktive opplysninger.
+**Viktig:** PDF-motoren html2pdf.js lastes fra CDN ved første bruk og krever internett. Full offline PDF-generering er ikke implementert. Deling krever mobilnettleser med Web Share API for filer, HTTPS og installert e-postapp. Noen nettlesere støtter ikke dette. Bilder og innhold rasteriseres ved PDF-generering, så kontroller resultatet. PDF-generering er ikke mobiltestet.
+
+Versjon 1.4-funksjonene (pause/lagre, navn i oversikt, rapport uten avslutning) og OCR-forslag er beholdt. Lokal lagring synkroniseres ikke mellom enheter. Rapportarkivet lagrer fortsatt HTML-kilden; generert PDF kan deles eller lastes ned.
+
+Ta sikkerhetskopi før oppdatering. Bruk bare fiktive kundeopplysninger under testing.
